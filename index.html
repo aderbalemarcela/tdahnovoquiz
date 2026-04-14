@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avaliação TDAH Infantil</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --blue:#3B82F6;--blue-d:#2563EB;--blue-dd:#1D4ED8;--blue-ddd:#1E3A8A;
+  --blue-lt:#EFF6FF;--blue-mid:#DBEAFE;
+  --green:#16A34A;--green-d:#15803D;--green-lt:#DCFCE7;
+  --orange:#EA580C;--orange-lt:#FFF7ED;
+  --red:#DC2626;--yellow:#F59E0B;
+  --text:#0F172A;--text2:#334155;--muted:#64748B;--border:#E2E8F0;--bg:#F8FAFF;--white:#FFF;
+  --sh-sm:0 1px 3px rgba(0,0,0,.08);--sh-md:0 4px 16px rgba(0,0,0,.08);
+  --r:16px;
+}
+html,body{height:100%;overflow-x:hidden;background:var(--bg);font-family:'Sora',sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+#app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--white);overflow-x:hidden}
+.screen{display:none;flex-direction:column;min-height:100vh}
+.screen.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes popDown{from{opacity:0;transform:translateX(-50%) translateY(-120%)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes popUp{from{opacity:1;transform:translateX(-50%) translateY(0)}to{opacity:0;transform:translateX(-50%) translateY(-120%)}}
+
+/* AUTH BAR */
+.auth-bar{background:var(--text);display:flex;align-items:center;justify-content:space-between;padding:.55rem 1rem;gap:.4rem}
+.auth-item{display:flex;align-items:center;gap:.35rem;font-size:.64rem;color:rgba(255,255,255,.72);font-weight:600}
+.auth-sep{width:1px;height:16px;background:rgba(255,255,255,.15);flex-shrink:0}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#4ADE80;animation:blink 1.4s infinite;flex-shrink:0}
+.auth-num{color:#fff;font-weight:800;font-size:.7rem}
+
+/* HERO */
+.hero{background:linear-gradient(150deg,#1E3A8A 0%,#1D4ED8 40%,#3B82F6 100%);padding:2rem 1.2rem 3.2rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.07) 0%,transparent 70%);top:-90px;right:-80px;pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:42px;background:var(--white);clip-path:ellipse(55% 100% at 50% 100%);pointer-events:none}
+.hero-pretag{display:inline-block;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:6px;padding:4px 12px;font-size:.62rem;font-weight:700;color:rgba(255,255,255,.82);letter-spacing:.09em;text-transform:uppercase;margin-bottom:1.15rem}
+.hero-h1{font-size:1.48rem;font-weight:800;color:#fff;line-height:1.22;margin-bottom:.8rem;position:relative;z-index:1;text-transform:uppercase;letter-spacing:-.01em;text-align:center}
+.hero-sub{text-align:center}
+.hero-h1 mark{background:none;color:#FCD34D;font-style:normal;display:inline}
+.hero-sub{font-size:.82rem;color:rgba(255,255,255,.72);line-height:1.65;position:relative;z-index:1;max-width:340px}
+.hero-risk{display:flex;align-items:center;gap:.55rem;background:rgba(220,38,38,.22);border:1px solid rgba(220,38,38,.4);border-radius:10px;padding:.72rem .85rem;margin-top:1.15rem;font-size:.78rem;color:#FCA5A5;font-weight:600;line-height:1.4}
+.risk-bar{width:3px;min-height:36px;border-radius:2px;background:#F87171;flex-shrink:0}
+
+/* CONTENT */
+.content{padding:1.5rem 1rem 2rem;background:var(--white);flex:1;animation:fadeUp .4s ease both}
+.sec-label{display:inline-flex;align-items:center;gap:.3rem;background:var(--blue-lt);color:var(--blue);font-size:.6rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border-radius:999px;margin-bottom:.8rem}
+.sym-grid{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.3rem}
+.sym-card{display:flex;align-items:center;gap:.65rem;background:#FEF2F2;border:1px solid #FECACA;border-radius:13px;padding:.75rem .9rem}
+.sym-ico{width:38px;height:38px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;box-shadow:var(--sh-sm)}
+.sym-text{font-size:.82rem;font-weight:600;color:var(--text2);line-height:1.42}
+.callout{background:linear-gradient(135deg,var(--blue-lt),var(--blue-mid));border-left:3px solid var(--blue);border-radius:0 var(--r) var(--r) 0;padding:1rem 1rem 1rem .9rem;margin:1.2rem 0}
+.callout-h{font-size:.82rem;font-weight:800;color:var(--blue-d);margin-bottom:.3rem}
+.callout-t{font-size:.79rem;color:var(--text2);line-height:1.65}
+
+/* Proof strip com avatares CSS */
+.proof{display:flex;align-items:center;gap:.55rem;background:var(--bg);border-radius:13px;padding:.7rem .85rem;margin-bottom:1.3rem;border:1px solid var(--border)}
+.proof-faces{display:flex}
+.av-sm{width:28px;height:28px;border-radius:50%;border:2px solid #fff;margin-right:-8px;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:800;color:#fff;flex-shrink:0}
+.proof-text{font-size:.72rem;color:var(--text2);line-height:1.45;margin-left:12px}
+.proof-text b{color:var(--text)}
+
+/* NEWS CARD */
+.news-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:1.3rem;box-shadow:var(--sh-md)}
+.news-portal{display:flex;align-items:center;gap:.5rem;background:#F8FAFF;padding:.65rem .85rem;border-bottom:1px solid var(--border)}
+.news-portal-ico{width:30px;height:30px;background:var(--text);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;color:#fff;flex-shrink:0;letter-spacing:-.02em}
+.news-portal-info{flex:1}
+.news-portal-name{display:block;font-size:.72rem;font-weight:800;color:var(--text)}
+.news-portal-date{display:block;font-size:.6rem;color:var(--muted);margin-top:.05rem}
+.news-verified{display:flex;align-items:center;gap:.2rem;font-size:.6rem;font-weight:700;color:var(--green);background:var(--green-lt);padding:3px 8px;border-radius:999px;flex-shrink:0}
+.news-body{padding:.85rem .9rem 0}
+.news-tag{display:inline-block;background:#FEF2F2;color:var(--red);font-size:.58rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px;border-radius:4px;margin-bottom:.55rem}
+.news-headline{font-size:.95rem;font-weight:800;color:var(--text);line-height:1.38;margin-bottom:.6rem}
+.news-excerpt{font-size:.78rem;color:var(--text2);line-height:1.65;margin-bottom:.75rem}
+.news-quote{background:var(--blue-lt);border-left:3px solid var(--blue);border-radius:0 10px 10px 0;padding:.75rem .85rem;margin:0 .9rem .85rem}
+.nq-text{font-size:.8rem;font-style:italic;color:var(--text);line-height:1.6;margin-bottom:.3rem}
+.nq-author{font-size:.67rem;font-weight:700;color:var(--blue-d)}
+.news-stats{display:flex;align-items:stretch;border-top:1px solid var(--border)}
+.ns-item{flex:1;padding:.75rem .9rem;text-align:center}
+.ns-item:first-child{border-right:1px solid var(--border)}
+.ns-num{font-size:1.3rem;font-weight:800;color:var(--blue);line-height:1}
+.ns-label{font-size:.63rem;color:var(--muted);line-height:1.45;margin-top:.25rem}
+.ns-source{font-size:.58rem;color:var(--muted);opacity:.65;margin-top:.15rem;font-style:italic}
+
+.btn-cta{display:flex;align-items:center;justify-content:center;gap:.45rem;width:100%;background:linear-gradient(135deg,#16A34A,#15803D);color:#fff;border:none;padding:1.1rem 1.5rem;border-radius:14px;font-family:'Sora',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;box-shadow:0 6px 24px rgba(22,163,74,.38);transition:all .2s;text-decoration:none;letter-spacing:.01em;animation:pulse 2.5s infinite}
+.btn-cta:active{transform:scale(.98)}
+.micro{display:flex;justify-content:center;gap:.85rem;margin-top:.55rem;flex-wrap:wrap}
+.micro span{font-size:.61rem;color:var(--muted);display:flex;align-items:center;gap:.2rem}
+
+/* QUIZ */
+.quiz-hdr{background:#fff;padding:.75rem 1rem;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.quiz-row{display:flex;align-items:center;gap:.65rem;margin-bottom:.5rem}
+.back-btn{background:var(--bg);border:1px solid var(--border);border-radius:10px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;color:var(--muted);flex-shrink:0}
+.prog-info{flex:1;display:flex;justify-content:space-between;align-items:center}
+.prog-phase{font-size:.64rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.prog-num{font-size:.7rem;font-weight:800;color:var(--blue)}
+.prog-track{height:6px;background:var(--border);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--blue-d),var(--blue));border-radius:99px;transition:width .55s cubic-bezier(.4,0,.2,1)}
+.q-body{flex:1;display:flex;flex-direction:column;align-items:center;padding:1.75rem 1rem 2rem;animation:slideIn .3s ease both}
+.q-phase-chip{display:inline-flex;align-items:center;gap:.3rem;font-size:.6rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;padding:4px 12px;border-radius:999px;margin-bottom:.9rem}
+.p1{background:#EFF6FF;color:#2563EB}.p2{background:#FFF7ED;color:#EA580C}.p3{background:#FEFCE8;color:#A16207}.p4{background:#F0FDF4;color:#16A34A}
+.q-title{font-size:1.12rem;font-weight:800;color:var(--text);line-height:1.34;margin-bottom:.4rem;text-align:center;max-width:340px}
+.q-hint{font-size:.77rem;color:var(--muted);line-height:1.55;margin-bottom:1.5rem;text-align:center;max-width:300px}
+.opts{display:flex;flex-direction:column;gap:.55rem;width:100%}
+.opt{background:#fff;border:2px solid var(--border);border-radius:var(--r);padding:.95rem 1rem;cursor:pointer;display:flex;align-items:center;gap:.75rem;transition:all .18s;box-shadow:var(--sh-sm)}
+.opt:active{transform:scale(.98)}
+.opt:hover{border-color:var(--blue);background:var(--blue-lt)}
+.opt.sel{border-color:var(--blue);background:var(--blue-lt);box-shadow:0 4px 16px rgba(59,130,246,.18)}
+.opt-emo{font-size:1.35rem;width:42px;height:42px;background:var(--bg);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.opt.sel .opt-emo{background:#fff}
+.opt-label{font-size:.86rem;font-weight:600;color:var(--text);flex:1;line-height:1.4}
+.opt-radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:800;color:transparent;transition:all .18s}
+.opt.sel .opt-radio{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* LOADER */
+.loader-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.5rem 1.5rem;text-align:center;gap:1.25rem;background:#fff}
+.loader-ring{width:64px;height:64px;border:5px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
+.loader-h{font-size:1.05rem;font-weight:800;color:var(--text)}
+.loader-sub{font-size:.79rem;color:var(--muted);max-width:260px;line-height:1.62}
+.loader-steps{display:flex;flex-direction:column;gap:.45rem;width:100%;max-width:295px}
+.ls{display:flex;align-items:center;gap:.55rem;background:var(--bg);border-radius:10px;padding:.55rem .8rem;font-size:.78rem;color:var(--muted);font-weight:500;transition:all .35s}
+.ls.done{background:var(--green-lt);color:#166534;font-weight:700}
+.ls-i{font-size:.85rem;flex-shrink:0}
+
+/* RESULT */
+@keyframes alertPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}60%{box-shadow:0 0 0 14px rgba(220,38,38,0)}}
+@keyframes badgePop{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.meter-badge{animation:badgePop 1.6s ease infinite!important}
+.alert-box{background:linear-gradient(135deg,#FEF2F2,#FFF1F1);border:2px solid #FECACA;border-radius:14px;padding:1rem 1.1rem;margin:1rem 1rem 0;animation:alertPulse 2s ease infinite;text-align:center}
+.alert-box-title{font-size:.9rem;font-weight:800;color:var(--red);margin-bottom:.3rem;line-height:1.3}
+.alert-box-sub{font-size:.76rem;color:#7F1D1D;line-height:1.55}
+.r-hero{background:linear-gradient(150deg,#1E3A8A 0%,#1D4ED8 40%,#3B82F6 100%);padding:1.75rem 1rem 2.2rem;text-align:center;position:relative;overflow:hidden}
+.r-hero::before{content:'';position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.07) 0%,transparent 70%);top:-90px;right:-70px;pointer-events:none}
+.r-hero::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:36px;background:#fff;clip-path:ellipse(55% 100% at 50% 100%);pointer-events:none}
+.r-badge{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 14px;font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;margin-bottom:.85rem}
+.r-h1{font-size:1.18rem;font-weight:800;color:#fff;line-height:1.3;margin-bottom:.5rem;position:relative;z-index:1}
+.r-h1 em{color:#FCD34D;font-style:normal}
+.r-p{font-size:.79rem;color:rgba(255,255,255,.78);line-height:1.62;max-width:310px;margin:0 auto;position:relative;z-index:1}
+.meter{margin:1.25rem 1rem 0;background:#fff;border-radius:var(--r);padding:1.1rem;box-shadow:var(--sh-md);border:1px solid var(--border)}
+.meter-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:.65rem}
+.meter-title{font-size:.75rem;font-weight:700;color:var(--text2)}
+.meter-badge{font-size:.62rem;font-weight:800;padding:3px 9px;border-radius:999px;background:#FEF2F2;color:var(--red);border:1px solid #FECACA}
+.meter-track{height:12px;background:var(--border);border-radius:99px;overflow:hidden;margin-bottom:.45rem}
+.meter-bar{height:100%;border-radius:99px;transition:width 1.4s cubic-bezier(.4,0,.2,1);background:linear-gradient(90deg,#F59E0B,#EF4444)}
+.meter-lbs{display:flex;justify-content:space-between}
+.m-lo{font-size:.6rem;color:var(--muted)}
+.m-hi{font-size:.6rem;font-weight:700}
+.rsec{padding:1.25rem 1rem;border-bottom:1px solid var(--border);background:#fff}
+.rsec.alt{background:var(--bg)}
+.rsec-h{font-size:.88rem;font-weight:800;color:var(--text);margin-bottom:.85rem;line-height:1.3}
+.prob{display:flex;align-items:flex-start;gap:.6rem;background:var(--blue-lt);border:1px solid var(--blue-mid);border-radius:12px;padding:.8rem;margin-bottom:.5rem;font-size:.81rem;color:var(--text2);font-weight:500;line-height:1.5}
+.prob-i{font-size:1rem;flex-shrink:0;margin-top:2px}
+.bridge{background:linear-gradient(135deg,#F0FDF4,#DCFCE7);border-radius:var(--r);padding:1.3rem 1.1rem;margin:1.25rem 1rem;text-align:center;border:1px solid #BBF7D0}
+.bridge-ico{font-size:2rem;margin-bottom:.5rem}
+.bridge-h{font-size:.95rem;font-weight:800;color:#166534;margin-bottom:.35rem;line-height:1.35}
+.bridge-p{font-size:.78rem;color:#166534;line-height:1.62;opacity:.85}
+.ebook-outer{padding:0 1rem 1rem}
+.ebook-card{background:linear-gradient(145deg,#1E3A8A 0%,#1D4ED8 55%,#3B82F6 100%);border-radius:20px;padding:1.5rem;color:#fff;box-shadow:0 10px 35px rgba(29,78,216,.3)}
+.ebook-eye{font-size:.58rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.5;margin-bottom:.4rem}
+.ebook-h{font-size:1.04rem;font-weight:800;line-height:1.35;margin-bottom:.35rem}
+.ebook-sub{font-size:.74rem;opacity:.68;line-height:1.55;margin-bottom:1.1rem}
+.feats{display:flex;flex-direction:column;gap:.45rem;margin-bottom:1.1rem}
+.feat{display:flex;align-items:flex-start;gap:.45rem;font-size:.78rem;line-height:1.45}
+.feat-ck{color:#86EFAC;font-weight:800;flex-shrink:0;margin-top:1px}
+.price-blk{background:rgba(255,255,255,.1);border-radius:13px;padding:.9rem;margin-bottom:1rem;display:flex;align-items:center}
+.p-col{flex:1}
+.p-old{font-size:.75rem;opacity:.4;text-decoration:line-through;margin-bottom:.1rem}
+.p-new{font-size:1.65rem;font-weight:800;line-height:1}
+.p-period{font-size:.64rem;opacity:.55;margin-top:.2rem}
+.p-disc{background:#EA580C;color:#fff;font-size:.64rem;font-weight:800;padding:5px 10px;border-radius:10px}
+.btn-buy{display:flex;align-items:center;justify-content:center;gap:.4rem;width:100%;background:linear-gradient(135deg,#16A34A,#15803D);color:#fff;border:none;padding:1.15rem;border-radius:14px;font-family:'Sora',sans-serif;font-size:.97rem;font-weight:800;cursor:pointer;box-shadow:0 6px 24px rgba(21,128,61,.42);transition:all .2s;text-decoration:none;letter-spacing:.01em}
+.btn-buy:active{transform:scale(.98)}
+.bonus-card{background:var(--orange-lt);border:1.5px solid #FED7AA;border-radius:14px;padding:1rem;margin-bottom:.65rem;display:flex;gap:.75rem}
+.bonus-ico{font-size:1.6rem;flex-shrink:0}
+.bonus-h{font-size:.83rem;font-weight:800;color:var(--orange);margin-bottom:.2rem}
+.bonus-p{font-size:.74rem;color:var(--muted);line-height:1.55}
+.bonus-tag{display:inline-block;background:var(--orange);color:#fff;font-size:.6rem;font-weight:800;padding:3px 8px;border-radius:6px;margin-top:.4rem}
+.proof-result{background:#FEFCE8;border:1px solid #FDE68A;border-radius:10px;padding:.7rem .85rem;font-size:.75rem;color:#78350F;font-weight:600;text-align:center}
+
+/* AVATARES CSS — sem dependência externa */
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex-shrink:0}
+.av-lg{width:42px;height:42px;font-size:.88rem;border:2px solid var(--border)}
+.av-xs{width:28px;height:28px;font-size:.6rem;border:2px solid #fff;margin-right:-8px}
+
+/* TESTIMONIALS */
+.testi{background:#fff;border:1px solid var(--border);border-radius:14px;padding:.95rem;margin-bottom:.6rem;box-shadow:var(--sh-sm)}
+.testi-hd{display:flex;align-items:center;gap:.55rem;margin-bottom:.5rem}
+.testi-info{flex:1}
+.testi-nm{font-size:.79rem;font-weight:700;color:var(--text)}
+.testi-rl{font-size:.62rem;color:var(--muted)}
+.stars{color:#F59E0B;font-size:.72rem;margin-bottom:.35rem;letter-spacing:1px}
+.testi-txt{background:var(--bg);border-radius:0 12px 12px 12px;padding:.75rem;font-size:.79rem;color:var(--text2);line-height:1.65;font-style:italic}
+
+/* BRIDGE */
+.bridge{border-radius:var(--r);padding:1.4rem 1.2rem;margin:1.25rem 1rem;text-align:center;background:linear-gradient(135deg,#F0FDF4,#DCFCE7);border:1px solid #BBF7D0}
+.bridge-label{font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#16A34A;margin-bottom:.5rem;opacity:.7}
+.bridge-h{font-size:1rem;font-weight:800;color:#14532D;margin-bottom:.55rem;line-height:1.35}
+.bridge-items{display:flex;justify-content:center;gap:.6rem;flex-wrap:wrap;margin-top:.6rem}
+.bridge-pill{background:#fff;border:1px solid #BBF7D0;border-radius:999px;padding:5px 13px;font-size:.72rem;font-weight:700;color:#15803D;display:flex;align-items:center;gap:.3rem}
+
+/* ══ BONUS SECTION ══ */
+.bonus-section{background:var(--bg);padding:1.5rem 1rem 2rem}
+.bonus-sec-hdr{text-align:center;margin-bottom:1.5rem}
+.bonus-sec-pretag{display:inline-block;background:var(--orange);color:#fff;font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:4px 14px;border-radius:999px;margin-bottom:.65rem}
+.bonus-sec-title{font-size:1.15rem;font-weight:800;color:var(--text);line-height:1.28;margin-bottom:.4rem}
+.bonus-sec-highlight{color:var(--blue-d)}
+.bonus-sec-sub{font-size:.78rem;color:var(--muted);line-height:1.6;max-width:300px;margin:0 auto .65rem}
+.bonus-total-val{display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap}
+.btv-cross{font-size:.72rem;color:var(--muted);text-decoration:line-through}
+.btv-free{font-size:.72rem;font-weight:800;color:var(--green);background:var(--green-lt);padding:3px 10px;border-radius:999px}
+.bcard{background:#fff;border-radius:18px;overflow:hidden;margin-bottom:1rem;box-shadow:var(--sh-md);border:1px solid var(--border)}
+.bcard-top{padding:1.1rem 1rem .9rem;color:#fff;position:relative}
+.bcard-num{font-size:.58rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.7;margin-bottom:.3rem}
+.bcard-ico{font-size:1.8rem;margin-bottom:.3rem;line-height:1}
+.bcard-title{font-size:1rem;font-weight:800;line-height:1.25;margin-bottom:.25rem}
+.bcard-tagline{font-size:.73rem;opacity:.82;line-height:1.45}
+.bcard-body{padding:1rem}
+.bcard-inside-label{font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.6rem}
+.bcard-items{display:flex;flex-direction:column;gap:.42rem;margin-bottom:.75rem}
+.bci{display:flex;align-items:flex-start;gap:.4rem;font-size:.78rem;color:var(--text2);line-height:1.5}
+.bci b{color:var(--text)}
+.bcard-tip{font-size:.73rem;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:.55rem .75rem;line-height:1.5}
+.bcard-tags{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.65rem}
+.bctag{background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:.65rem;font-weight:700;color:var(--text2)}
+.bonus-footer{background:#fff;border-radius:16px;padding:1.2rem;border:2px solid var(--green);text-align:center;box-shadow:0 4px 20px rgba(22,163,74,.12)}
+.bf-old{font-size:.75rem;color:var(--muted);margin-bottom:.35rem}
+.bf-new{font-size:.86rem;font-weight:800;color:var(--green)}
+
+
+.guar-new{position:relative;background:#fff;border:2px solid #D1FAE5;border-radius:20px;padding:1.4rem 1.1rem 1.1rem;text-align:center;overflow:hidden;box-shadow:0 4px 20px rgba(22,163,74,.1)}
+.guar-new::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#16A34A,#4ADE80,#16A34A)}
+.guar-cert{width:68px;height:68px;margin:0 auto .75rem;position:relative}
+.guar-cert-ring{width:68px;height:68px;border-radius:50%;border:3px solid #16A34A;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#F0FDF4,#DCFCE7);box-shadow:0 4px 14px rgba(22,163,74,.2)}
+.guar-cert-ico{font-size:1.75rem;line-height:1}
+.guar-cert-badge{position:absolute;bottom:-2px;right:-2px;width:22px;height:22px;background:#16A34A;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;color:#fff;font-weight:800;border:2px solid #fff}
+.guar-title{font-size:1rem;font-weight:800;color:#14532D;margin-bottom:.3rem}
+.guar-days{display:inline-block;background:#16A34A;color:#fff;font-size:.72rem;font-weight:800;padding:4px 14px;border-radius:999px;margin-bottom:.75rem;letter-spacing:.04em}
+.guar-desc{font-size:.78rem;color:#166534;line-height:1.65;max-width:280px;margin:0 auto .85rem}
+.guar-seals{display:flex;justify-content:center;gap:.6rem;flex-wrap:wrap}
+.guar-seal{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:5px 11px;font-size:.64rem;font-weight:700;color:#15803D;display:flex;align-items:center;gap:.25rem}
+.faq-item{border-bottom:1px solid var(--border)}
+.faq-btn{width:100%;background:none;border:none;padding:.9rem 0;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-family:'Sora',sans-serif;font-size:.83rem;font-weight:700;color:var(--text);text-align:left;gap:.6rem}
+.faq-btn:hover{color:var(--blue)}
+.faq-arr{flex-shrink:0;font-size:.7rem;color:var(--muted);transition:transform .25s}
+.faq-arr.open{transform:rotate(180deg)}
+.faq-ans{font-size:.78rem;color:var(--muted);line-height:1.65;overflow:hidden;max-height:0;transition:max-height .35s ease,padding-bottom .35s}
+.faq-ans.open{max-height:200px;padding-bottom:.9rem}
+.final-cta{background:linear-gradient(145deg,#14532D,#166534,#15803D);padding:1.75rem 1rem 2rem}
+.fc-h{font-size:1.05rem;font-weight:800;color:#fff;text-align:center;line-height:1.35;margin-bottom:.4rem}
+.fc-p{font-size:.78rem;color:rgba(255,255,255,.7);text-align:center;margin-bottom:1.25rem;line-height:1.62}
+.btn-final{display:flex;align-items:center;justify-content:center;gap:.4rem;width:100%;background:linear-gradient(135deg,#4ADE80,#16A34A);color:#fff;border:none;padding:1.2rem;border-radius:14px;font-family:'Sora',sans-serif;font-size:.98rem;font-weight:800;cursor:pointer;box-shadow:0 6px 26px rgba(74,222,128,.38);transition:all .2s;text-decoration:none;animation:pulse 2.2s infinite;letter-spacing:.01em}
+.btn-final:active{transform:scale(.98)}
+.urgency{display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:.7rem;font-size:.66rem;color:rgba(255,255,255,.5)}
+.u-dot{width:6px;height:6px;border-radius:50%;background:#F87171;animation:blink 1.2s infinite;flex-shrink:0}
+
+/* ── OFFER SCREEN ── */
+.offer-hero{background:linear-gradient(150deg,#1E3A8A 0%,#1D4ED8 45%,#3B82F6 100%);padding:1.75rem 1.1rem 2.5rem;position:relative;overflow:hidden;text-align:center}
+.offer-hero::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:36px;background:#F8FAFF;clip-path:ellipse(55% 100% at 50% 100%)}
+.offer-hero::before{content:'';position:absolute;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.07),transparent 70%);top:-80px;right:-60px}
+.offer-pretag{display:inline-block;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:6px;padding:4px 13px;font-size:.62rem;font-weight:700;color:rgba(255,255,255,.82);letter-spacing:.09em;text-transform:uppercase;margin-bottom:.9rem}
+.offer-h1{font-size:1.22rem;font-weight:800;color:#fff;line-height:1.28;margin-bottom:.55rem;position:relative;z-index:1}
+.offer-h1 em{color:#FCD34D;font-style:normal}
+.offer-sub{font-size:.8rem;color:rgba(255,255,255,.72);line-height:1.62;max-width:320px;margin:0 auto;position:relative;z-index:1}
+
+.offer-body{background:#F8FAFF;padding:1.4rem 1rem 2rem;flex:1}
+
+/* Quebra de crença */
+.belief-card{background:#fff;border-radius:var(--r);padding:1.1rem;margin-bottom:1rem;box-shadow:var(--sh-sm);border:1px solid var(--border)}
+.belief-title{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.75rem}
+.belief-item{display:flex;align-items:flex-start;gap:.65rem;margin-bottom:.65rem}
+.belief-item:last-child{margin-bottom:0}
+.belief-x{width:26px;height:26px;border-radius:8px;background:#FEF2F2;display:flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0;font-weight:800;color:var(--red)}
+.belief-check{width:26px;height:26px;border-radius:8px;background:var(--green-lt);display:flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0;font-weight:800;color:var(--green)}
+.belief-text{font-size:.81rem;color:var(--text2);line-height:1.5;font-weight:500;padding-top:3px}
+.belief-text b{color:var(--text)}
+.belief-divider{height:1px;background:var(--border);margin:.75rem 0}
+
+/* Ancoragem de valor */
+.anchor-card{background:#fff;border-radius:var(--r);overflow:hidden;margin-bottom:1rem;box-shadow:var(--sh-sm);border:1px solid var(--border)}
+.anchor-header{background:var(--bg);padding:.75rem 1rem;border-bottom:1px solid var(--border)}
+.anchor-header-title{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.anchor-row{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;border-bottom:1px solid var(--border)}
+.anchor-row:last-child{border-bottom:none}
+.anchor-label{font-size:.8rem;color:var(--text2);font-weight:500}
+.anchor-price{font-size:.8rem;font-weight:800;color:var(--red)}
+.anchor-footer{background:linear-gradient(135deg,var(--blue-lt),var(--blue-mid));padding:.85rem 1rem;text-align:center}
+.anchor-footer-txt{font-size:.78rem;color:var(--blue-d);font-weight:600;line-height:1.5}
+.anchor-footer-txt b{font-size:.95rem;color:var(--blue-dd)}
+
+/* Stack de oferta */
+.stack-card{background:#fff;border-radius:var(--r);overflow:hidden;margin-bottom:1rem;box-shadow:var(--sh-sm);border:1px solid var(--border)}
+.stack-header{background:linear-gradient(135deg,#1E3A8A,#3B82F6);padding:.85rem 1rem}
+.stack-header-title{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.7);margin-bottom:.15rem}
+.stack-header-sub{font-size:.88rem;font-weight:800;color:#fff}
+.stack-item{display:flex;align-items:center;gap:.75rem;padding:.85rem 1rem;border-bottom:1px solid var(--border)}
+.stack-item:last-child{border-bottom:none}
+.stack-ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.stack-ico.blue{background:var(--blue-lt)}
+.stack-ico.green{background:var(--green-lt)}
+.stack-ico.orange{background:var(--orange-lt)}
+.stack-info{flex:1}
+.stack-name{font-size:.8rem;font-weight:800;color:var(--text);margin-bottom:.1rem}
+.stack-desc{font-size:.7rem;color:var(--muted);line-height:1.4}
+.stack-val{text-align:right;flex-shrink:0}
+.stack-val-old{font-size:.64rem;color:var(--muted);text-decoration:line-through}
+.stack-val-new{font-size:.78rem;font-weight:800;color:var(--green)}
+.stack-total{background:var(--bg);padding:.85rem 1rem;display:flex;align-items:center;justify-content:space-between;border-top:2px solid var(--border)}
+.stack-total-label{font-size:.78rem;font-weight:800;color:var(--text)}
+.stack-total-val{font-size:.9rem;font-weight:800;color:var(--red);text-decoration:line-through}
+
+/* Preço surpresa */
+.price-reveal{background:#fff;border-radius:var(--r);padding:1.3rem 1.1rem;margin-bottom:1rem;box-shadow:var(--sh-md);border:2px solid var(--border);text-align:center}
+.pr-line{font-size:.85rem;color:var(--muted);font-weight:600;margin-bottom:.3rem;text-decoration:line-through;opacity:.5}
+.pr-final-label{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--green);margin:.6rem 0 .3rem}
+.pr-price{font-size:2.8rem;font-weight:800;color:var(--text);line-height:1;margin-bottom:.25rem}
+.pr-period{font-size:.72rem;color:var(--muted);margin-bottom:.75rem}
+.pr-daily{display:inline-block;background:var(--green-lt);border:1px solid #BBF7D0;border-radius:999px;padding:5px 16px;font-size:.74rem;font-weight:800;color:var(--green-d)}
+
+/* Urgência */
+.urgency-card{background:linear-gradient(135deg,#FFF7ED,#FEF3C7);border:1.5px solid #FDE68A;border-radius:var(--r);padding:1rem 1.1rem;margin-bottom:1.2rem}
+.urg-row{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem}
+.urg-row:last-child{margin-bottom:0}
+.urg-dot2{width:7px;height:7px;border-radius:50%;background:#F59E0B;flex-shrink:0}
+.urg-text{font-size:.79rem;color:#78350F;font-weight:600;line-height:1.4}
+
+/* Botão final oferta */
+.btn-offer-final{display:flex;align-items:center;justify-content:center;gap:.45rem;width:100%;background:linear-gradient(135deg,#16A34A,#15803D);color:#fff;border:none;padding:1.2rem;border-radius:14px;font-family:'Sora',sans-serif;font-size:1rem;font-weight:800;cursor:pointer;box-shadow:0 6px 28px rgba(22,163,74,.42);transition:all .2s;text-decoration:none;letter-spacing:.01em;animation:pulse 2.2s infinite;text-align:center;line-height:1.3}
+.btn-offer-final:active{transform:scale(.98)}
+.offer-micro{display:flex;justify-content:center;gap:.75rem;margin-top:.55rem;flex-wrap:wrap}
+.offer-micro span{font-size:.61rem;color:var(--muted);display:flex;align-items:center;gap:.2rem}
+.back-offer{display:flex;align-items:center;justify-content:center;gap:.3rem;margin-top:.85rem;font-size:.72rem;color:var(--muted);cursor:pointer;background:none;border:none;font-family:'Sora',sans-serif;width:100%}
+.back-offer:hover{color:var(--text)}
+
+/* BUYER POPUP — topo, compacto */
+#bpop{
+  position:fixed;top:12px;left:50%;transform:translateX(-50%);
+  width:calc(100% - 2rem);max-width:340px;
+  background:#fff;border-radius:12px;padding:.58rem .72rem;
+  box-shadow:0 6px 24px rgba(0,0,0,.13),0 1px 4px rgba(0,0,0,.06);
+  z-index:1000;display:none;align-items:center;gap:.5rem;
+  border-left:3px solid var(--green);
+}
+#bpop.show{display:flex;animation:popDown .38s cubic-bezier(.34,1.56,.64,1) both}
+#bpop.hide{animation:popUp .28s ease both}
+.bp-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;color:#fff;flex-shrink:0}
+.bp-body{flex:1;min-width:0}
+.bp-nm{font-size:.7rem;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp-act{font-size:.62rem;color:var(--muted);line-height:1.3;margin-top:.04rem}
+.bp-act b{color:var(--green)}
+.bp-tm{font-size:.56rem;color:var(--muted);margin-top:.1rem;display:flex;align-items:center;gap:.2rem}
+.bp-tm::before{content:'';width:4px;height:4px;border-radius:50%;background:#4ADE80;display:inline-block}
+.bp-x{font-size:.8rem;color:var(--muted);cursor:pointer;padding:.2rem;flex-shrink:0;line-height:1}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══ LANDING ══ -->
+<div id="s-land" class="screen active">
+  <div class="auth-bar">
+    <div class="auth-item">
+      <div class="live-dot"></div>
+      <span><span class="auth-num" id="live-n">312</span> pais participando agora</span>
+    </div>
+    <div class="auth-sep"></div>
+    <div class="auth-item">
+      <span>📊 <span class="auth-num" id="total-n">14.847</span> acessos até hoje</span>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-pretag" style="display:block;text-align:center">Avaliação gratuita · Resultado imediato</div>
+    <h1 class="hero-h1">SEU FILHO NÃO VAI MELHORAR SOZINHO. <mark>CADA DIA SEM AGIR CUSTA O FUTURO DELE.</mark></h1>
+    <p class="hero-sub">Crianças com TDAH não tratado pioram com o tempo — na escola, nas emoções e na vida. Descubra agora o nível de atenção do seu filho… <strong>antes que seja tarde.</strong></p>
+  </div>
+
+  <div class="content">
+    <!-- MATÉRIA JORNALÍSTICA -->
+    <div class="news-card">
+      <div class="news-portal">
+        <div class="news-portal-ico">PS</div>
+        <div class="news-portal-info">
+          <span class="news-portal-name">Portal Saúde &amp; Família</span>
+          <span class="news-portal-date">Saúde Infantil · Atualizado em 2026</span>
+        </div>
+        <div class="news-verified">✓ Verificado</div>
+      </div>
+      <div class="news-body">
+        <div class="news-tag">⚠️ Alerta de Especialistas</div>
+        <div class="news-headline">"Crianças com TDAH sem suporte adequado têm 3x mais chances de fracasso escolar e isolamento social"</div>
+        <div class="news-excerpt">Especialistas em neurodesenvolvimento reforçam: a ausência de estratégias adequadas nos primeiros anos de vida compromete não só o desempenho escolar, mas também o desenvolvimento emocional e social da criança — com consequências que podem durar décadas.</div>
+        <div class="news-quote">
+          <div class="nq-text">"Quando os pais aguardam 'para ver se passa', perdem a janela mais eficaz de intervenção. Os primeiros anos são insubstituíveis no desenvolvimento neurológico da criança."</div>
+          <div class="nq-author">— Especialista em Neurologia Infantil e Neurodesenvolvimento</div>
+        </div>
+      </div>
+      <div class="news-stats">
+        <div class="ns-item">
+          <div class="ns-num">5–7%</div>
+          <div class="ns-label">das crianças em idade escolar têm TDAH</div>
+          <div class="ns-source">Fonte: OMS</div>
+        </div>
+        <div class="ns-item">
+          <div class="ns-num">3×</div>
+          <div class="ns-label">mais risco de repetir o ano sem intervenção</div>
+          <div class="ns-source">Fonte: ABP</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="proof">
+      <div class="proof-faces" id="proof-faces"></div>
+      <div class="proof-text"><b>+14.800 famílias</b> já fizeram essa avaliação e encontraram o caminho certo para ajudar seus filhos</div>
+    </div>
+
+    <button class="btn-cta" onclick="startQuiz()">Iniciar Avaliação Gratuita</button>
+    <div class="micro">
+      <span>⏱️ Menos de 2 min</span>
+      <span>🔒 100% confidencial</span>
+      <span>✅ Resultado imediato</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ QUIZ ══ -->
+<div id="s-quiz" class="screen">
+  <div class="quiz-hdr">
+    <div class="quiz-row">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <div class="prog-info">
+        <span class="prog-phase" id="q-phase-lbl">Identificação</span>
+        <span class="prog-num" id="q-num">1 / 7</span>
+      </div>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:14%"></div></div>
+  </div>
+  <div class="q-body" id="q-body"></div>
+</div>
+
+<!-- ══ LOADER ══ -->
+<div id="s-load" class="screen">
+  <div class="loader-wrap">
+    <div class="loader-ring"></div>
+    <div class="loader-h">Analisando suas respostas…</div>
+    <div class="loader-sub">Identificando o perfil comportamental da sua criança</div>
+    <div class="loader-steps">
+      <div class="ls" id="ls1"><span class="ls-i">⏳</span> Processando perfil da criança</div>
+      <div class="ls" id="ls2"><span class="ls-i">⏳</span> Mapeando padrões de comportamento</div>
+      <div class="ls" id="ls3"><span class="ls-i">⏳</span> Preparando seu resultado personalizado</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RESULTADO ══ -->
+<div id="s-result" class="screen" style="padding-bottom:16px">
+
+  <div class="r-hero">
+    <div class="r-badge">Avaliação Concluída</div>
+    <h2 class="r-h1" id="r-h1">Sua criança apresenta <em>sinais sérios</em> que precisam de atenção imediata</h2>
+    <p class="r-p" id="r-p">Identificamos padrões claros de dificuldades em atenção e regulação emocional. Com as estratégias certas, a transformação acontece em semanas.</p>
+  </div>
+
+  <div class="meter">
+    <div class="meter-inner">
+      <div class="meter-hdr">
+        <span class="meter-title">Nível de dificuldade identificado</span>
+        <span class="meter-badge" id="m-badge">⚠️ Nível Alto</span>
+      </div>
+      <div class="meter-track"><div class="meter-bar" id="m-bar" style="width:0"></div></div>
+      <div class="meter-lbs"><span class="m-lo">Leve</span><span class="m-hi" id="m-hi">Urgente</span></div>
+    </div>
+  </div>
+
+  <div class="alert-box" id="alert-box">
+    <div class="alert-box-title" id="alert-title">⚠️ Atenção: sua criança precisa de suporte agora</div>
+    <div class="alert-box-sub" id="alert-sub">Sem intervenção, as dificuldades tendem a se agravar. Agir hoje é a decisão mais importante que você pode tomar.</div>
+  </div>
+
+  <div class="rsec" style="margin-top:1.1rem">
+    <div class="rsec-h">O que você provavelmente está vivendo hoje</div>
+    <div class="prob"><span class="prob-i">😮‍💨</span>Repete as mesmas instruções várias vezes e se sente completamente ignorado</div>
+    <div class="prob"><span class="prob-i">😢</span>Assiste sua criança sofrer na escola e não sabe como ajudá-la de verdade</div>
+    <div class="prob"><span class="prob-i">💥</span>As crises emocionais esgotam a energia de toda a família</div>
+    <div class="prob"><span class="prob-i">🤷</span>Já tentou de tudo, mas nada funciona por muito tempo</div>
+  </div>
+
+
+
+  <div class="ebook-outer">
+    <div style="text-align:center;margin-bottom:.85rem">
+      <div style="display:inline-block;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);border-radius:6px;padding:4px 14px;font-size:.62rem;font-weight:700;color:#2563EB;letter-spacing:.09em;text-transform:uppercase;margin-bottom:.75rem">🔒 Oferta Exclusiva · Apenas para você</div>
+      <div style="font-size:1.05rem;font-weight:800;color:#0F172A;line-height:1.3;margin-bottom:.4rem">Você não precisa mais tentar no escuro — aqui está o <span style="color:#2563EB">plano completo</span> que está transformando famílias</div>
+      <div style="font-size:.8rem;color:#334155;line-height:1.6">Pais que usaram esse método relatam mudanças reais em menos de 7 dias. Sem achismo. Sem tentativa e erro.</div>
+    </div>
+    <div class="rsec-h" style="padding-bottom:.75rem;text-transform:uppercase;letter-spacing:.04em">A SOLUÇÃO QUE VOCÊ ESTAVA BUSCANDO:</div>
+    <div class="ebook-card">
+      <div class="ebook-eye">Material Digital Completo</div>
+      <div class="ebook-h">Guia TDAH Infantil — Plano Completo para Pais, Cuidadores e Educadores</div>
+      <div class="ebook-sub">Estratégias baseadas em neurociência, aplicáveis imediatamente no dia a dia</div>
+      <div class="feats">
+        <div class="feat"><span class="feat-ck">✓</span>Criar uma rotina que a criança realmente segue</div>
+        <div class="feat"><span class="feat-ck">✓</span>Técnicas para reduzir crises sem conflito ou grito</div>
+        <div class="feat"><span class="feat-ck">✓</span>Comunicação que gera cooperação de verdade</div>
+        <div class="feat"><span class="feat-ck">✓</span>Como fortalecer o foco de forma lúdica e eficaz</div>
+        <div class="feat"><span class="feat-ck">✓</span>Estratégias para escola e para casa</div>
+        <div class="feat"><span class="feat-ck">✓</span>10 capítulos + atividades prontas para aplicar hoje</div>
+      </div>
+      <div class="price-blk">
+        <div class="p-col">
+          <div class="p-old">De R$ 97,00</div>
+          <div class="p-new">R$ 27,00</div>
+          <div class="p-period">pagamento único · acesso imediato</div>
+        </div>
+        <div class="p-disc">72% OFF</div>
+      </div>
+      <a class="btn-buy" href="https://pay.cakto.com.br/bx77255_839166" target="_blank">Quero o Guia TDAH Infantil →</a>
+    </div>
+  </div>
+
+
+
+  <!-- ══ SEÇÃO DE BÔNUS ══ -->
+  <div class="bonus-section">
+    <div class="bonus-sec-hdr">
+      <div class="bonus-sec-pretag">🎁 INCLUÍDO NO SEU PEDIDO</div>
+      <div class="bonus-sec-title">8 Bônus Exclusivos <span class="bonus-sec-highlight">Prontos para Imprimir</span></div>
+      <div class="bonus-sec-sub">Materiais visuais criados por especialistas em neurodesenvolvimento — aplique já no primeiro dia</div>
+      <div class="bonus-total-val"><span class="btv-cross">Valor total: R$ 208,00</span> <span class="btv-free">Tudo incluso no seu acesso</span></div>
+    </div>
+
+    <!-- Bônus 1 -->
+    <div class="bcard">
+      <div class="bcard-top" style="background:linear-gradient(135deg,#FF6B35,#FF8C42)">
+        <div class="bcard-num">Bônus 01</div>
+        <div class="bcard-ico">🌈</div>
+        <div class="bcard-title">Minha Rotina do Dia</div>
+        <div class="bcard-tagline">Tabela visual imprimível para organizar o dia inteiro</div>
+      </div>
+      <div class="bcard-body">
+        <div class="bcard-inside-label">📦 O que tem dentro:</div>
+        <div class="bcard-items">
+          <div class="bci">☀️ <span>Bloco da <b>Manhã</b> com 7 tarefas + horários (acordar, banho, escola…)</span></div>
+          <div class="bci">🌤 <span>Bloco da <b>Tarde</b> com lição dividida em blocos e pausa ativa</span></div>
+          <div class="bci">🌙 <span>Bloco da <b>Noite</b> com rotina de relaxamento e momento em família</span></div>
+          <div class="bci">✏️ <span>Espaços em branco para <b>personalizar</b> a rotina da sua criança</span></div>
+          <div class="bci">⭐ <span><b>Sistema de estrelas</b> diário para celebrar cada tarefa concluída</span></div>
+        </div>
+        <div class="bcard-tip">💡 Plastifique e use com caneta de quadro branco — reutilizável todo dia!</div>
+      </div>
+    </div>
+
+    <!-- Bônus 2 -->
+    <div class="bcard">
+      <div class="bcard-top" style="background:linear-gradient(135deg,#F59E0B,#D97706)">
+        <div class="bcard-num">Bônus 02</div>
+        <div class="bcard-ico">🃏</div>
+        <div class="bcard-title">Baralho de Atividades</div>
+        <div class="bcard-tagline">20 cartões práticos organizados por objetivo</div>
+      </div>
+      <div class="bcard-body">
+        <div class="bcard-inside-label">📦 O que tem dentro:</div>
+        <div class="bcard-items">
+          <div class="bci">🎯 <span><b>5 cartões de Foco:</b> Quebra-cabeça cronometrado, Caça ao Tesouro, Leitura com Parada…</span></div>
+          <div class="bci">👁 <span><b>5 cartões de Atenção:</b> Simon Diz, Sequência de Memória, Labirinto de Papel…</span></div>
+          <div class="bci">❤️ <span><b>5 cartões Emocional:</b> Termômetro, Mímica das Emoções, Respiração do Balão…</span></div>
+          <div class="bci">⚡ <span><b>5 cartões de Impulsividade:</b> Semáforo da Reação, Missão Contar até 5…</span></div>
+        </div>
+        <div class="bcard-tags"><span class="bctag">⏱️ 5–15 min cada</span><span class="bctag">✂️ Recorte e plastifique</span><span class="bctag">🔁 Reutilizável</span></div>
+      </div>
+    </div>
+
+    <!-- Bônus 3 -->
+    <div class="bcard">
+      <div class="bcard-top" style="background:linear-gradient(135deg,#EF4444,#DC2626)">
+        <div class="bcard-num">Bônus 03</div>
+        <div class="bcard-ico">🌡️</div>
+        <div class="bcard-title">Termômetro das Emoções</div>
+        <div class="bcard-tagline">Pôster visual para identificar e regular emoções</div>
+      </div>
+      <div class="bcard-body">
+        <div class="bcard-inside-label">📦 O que tem dentro:</div>
+        <div class="bcard-items">
+          <div class="bci">😌 <span><b>Nível 1 — Super calmo:</b> Celebre e aproveite para aprender</span></div>
+          <div class="bci">🙂 <span><b>Nível 2 — Bem:</b> Hora ideal para tarefas e estudos</span></div>
+          <div class="bci">😐 <span><b>Nível 3 — Morno:</b> Propor atividade nova ou mudança de ambiente</span></div>
+          <div class="bci">😤 <span><b>Nível 4 — Esquentando:</b> Mover o corpo antes que vire crise</span></div>
+          <div class="bci">🤯 <span><b>Nível 5 — Fervendo:</b> Protocolo de crise + Canto da Calma</span></div>
+          <div class="bci">💬 <span>Inclui <b>5 perguntas-guia</b> para conversar com a criança a cada nível</span></div>
+        </div>
+        <div class="bcard-tip">💡 Cole na parede do quarto ou na geladeira — use 3x ao dia!</div>
+      </div>
+    </div>
+
+    <!-- Bônus 4 -->
+    <div class="bcard">
+      <div class="bcard-top" style="background:linear-gradient(135deg,#7C3AED,#6D28D9)">
+        <div class="bcard-num">Bônus 04</div>
+        <div class="bcard-ico">🆘</div>
+        <div class="bcard-title">Cartão de Crise</div>
+        <div class="bcard-tagline">Protocolo frente e verso — para levar na bolsa</div>
+      </div>
+      <div class="bcard-body">
+        <div class="bcard-inside-label">📦 O que tem dentro:</div>
+        <div class="bcard-items">
+          <div class="bci">🔴 <span><b>FRENTE — "Quando a crise chegar":</b> 5 passos para acalmar no momento</span></div>
+          <div class="bci">🟢 <span><b>VERSO — "Após a tempestade":</b> 5 passos para reconectar depois da crise</span></div>
+          <div class="bci">🫁 <span>Técnica de respiração integrada (4 seg inspirar / 6 seg expirar)</span></div>
+          <div class="bci">🚫 <span>O que <b>nunca</b> fazer durante uma crise — lista clara</span></div>
+        </div>
+        <div class="bcard-tip">💡 Plastifique e guarde na carteira — disponível exatamente quando precisar!</div>
+      </div>
+    </div>
+
+    <!-- Bônus 5 -->
+    <div class="bcard">
+      <div class="bcard-top" style="background:linear-gradient(135deg,#D97706,#B45309)">
+        <div class="bcard-num">Bônus 05</div>
+        <div class="bcard-ico">🏆</div>
+        <div class="bcard-title">Painel de Conquistas</div>
+        <div class="bcard-tagline">Rastreador semanal com estrelas e recompensas</div>
+      </div>
+      <div class="bcard-body">
+        <div class="bcard-inside-label">📦 O que tem dentro:</div>
+        <div class="bcard-items">
+          <div class="bci">🎯 <span><b>6 comportamentos predefinidos</b> + 2 espaços personalizáveis por semana</span></div>
+          <div class="bci">📅 <span>Tabela <b>Seg a Sex</b> para marcar estrelas dia a dia com a criança</span></div>
+          <div class="bci">🎁 <span><b>Escala de recompensas:</b> de 10 a 40 estrelas com prêmios crescentes</span></div>
+          <div class="bci">💡 <span>Guia de uso: como aplicar sem tirar estrelas como punição</span></div>
+        </div>
+        <div class="bcard-tip">💡 Plastifique e use caneta de quadro branco — reutilizável semana a semana!</div>
+      </div>
+    </div>
+
+    <!-- Bônus 6 -->
+    <div class="bcard">
+      <div class="bcard-top" style="background:linear-gradient(135deg,#0369A1,#0284C7)">
+        <div class="bcard-num">Bônus 06</div>
+        <div class="bcard-ico">📋</div>
+        <div class="bcard-title">Manual da Minha Criança</div>
+        <div class="bcard-tagline">Guia completo para entregar ao professor</div>
+      </div>
+      <div class="bcard-body">
+        <div class="bcard-inside-label">📦 O que tem dentro:</div>
+        <div class="bcard-items">
+          <div class="bci">👧 <span><b>Ficha da criança:</b> nome, diagnóstico, medicação, turma</span></div>
+          <div class="bci">🌟 <span><b>O que motiva e encanta</b> — matérias favoritas, como reage a elogios</span></div>
+          <div class="bci">⚠️ <span><b>Gatilhos e dificuldades</b> — sinais de sobrecarga e como identificar</span></div>
+          <div class="bci">🛠 <span><b>12 estratégias</b> comprovadas para a sala de aula (checkboxes)</span></div>
+          <div class="bci">🆘 <span><b>Protocolo de crise</b> — o que o professor deve fazer passo a passo</span></div>
+          <div class="bci">📱 <span>Campo para <b>contatos da família</b> e formas de comunicação preferidas</span></div>
+        </div>
+        <div class="bcard-tip">💡 Entregue no primeiro dia de aula e construa uma parceria escola-família de verdade!</div>
+      </div>
+    </div>
+
+    <!-- Bônus 7 -->
+    <div class="bcard">
+      <div class="bcard-top" style="background:linear-gradient(135deg,#BE185D,#9D174D)">
+        <div class="bcard-num">Bônus 07</div>
+        <div class="bcard-ico">💌</div>
+        <div class="bcard-title">Cartões de Elogio</div>
+        <div class="bcard-tagline">12 cartões de reconhecimento para a criança colecionar</div>
+      </div>
+      <div class="bcard-body">
+        <div class="bcard-inside-label">📦 O que tem dentro:</div>
+        <div class="bcard-items">
+          <div class="bci">🦁 <span>"Você foi incrível hoje!" — para conquistas gerais de esforço</span></div>
+          <div class="bci">🚀 <span>"Você se acalmou sozinho(a)!" — reforça a autorregulação</span></div>
+          <div class="bci">📚 <span>"Você fez a lição sem reclamar!" — celebra a persistência</span></div>
+          <div class="bci">🧠 <span>"Seu cérebro é especial e poderoso!" — fortalece a autoestima</span></div>
+          <div class="bci">💛 <span>"Eu acredito em você — sempre!" — para os dias difíceis</span></div>
+          <div class="bci">✨ <span><b>+ 7 cartões</b> cobrindo: paciência, gentileza, coragem, progresso…</span></div>
+        </div>
+        <div class="bcard-tip">💡 Entregue imediatamente após a conquista — a imediaticidade é o segredo para o cérebro TDAH!</div>
+      </div>
+    </div>
+
+    <!-- Bônus 8 -->
+    <div class="bcard">
+      <div class="bcard-top" style="background:linear-gradient(135deg,#047857,#059669)">
+        <div class="bcard-num">Bônus 08</div>
+        <div class="bcard-ico">🗓️</div>
+        <div class="bcard-title">Planner Semanal para Pais</div>
+        <div class="bcard-tagline">Acompanhe estratégias, comportamentos e seu bem-estar</div>
+      </div>
+      <div class="bcard-body">
+        <div class="bcard-inside-label">📦 O que tem dentro:</div>
+        <div class="bcard-items">
+          <div class="bci">📝 <span>Colunas <b>Seg a Sex</b> com estratégias usadas, momento positivo e desafio do dia</span></div>
+          <div class="bci">😊 <span>Escala de <b>como a criança ficou</b> em cada dia (5 emojis de humor)</span></div>
+          <div class="bci">🌟 <span>Seção <b>"3 Vitórias da Semana"</b> + o que repetir e o que ajustar</span></div>
+          <div class="bci">💛 <span>Campo <b>"Como eu me senti"</b> — porque o cuidado com você importa</span></div>
+          <div class="bci">💚 <span>Checklist de <b>Autocuidado</b>: dormi bem, me alimentei, tive tempo só meu…</span></div>
+        </div>
+        <div class="bcard-tip">💡 Imprima uma folha por semana — o acompanhamento consistente transforma resultados!</div>
+      </div>
+    </div>
+
+    <div class="bonus-footer">
+      <div class="bf-val">
+        <div class="bf-old">Valor separado de todos os bônus: <s>R$ 208,00</s></div>
+        <div class="bf-new">🎁 Incluídos gratuitamente no seu acesso ao Guia</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ANCORAGEM + PREÇO + CTA ══ -->
+  <div style="padding:0 1rem 1rem">
+
+    <!-- Ancoragem de valor -->
+    <div class="anchor-card">
+      <div class="anchor-header"><div class="anchor-header-title">O que custaria resolver isso de outra forma?</div></div>
+      <div class="anchor-row"><span class="anchor-label">Consulta com especialista</span><span class="anchor-price">R$ 200–500</span></div>
+      <div class="anchor-row"><span class="anchor-label">Terapias contínuas / mês</span><span class="anchor-price">R$ 1.000+</span></div>
+      <div class="anchor-row"><span class="anchor-label">Cursos e workshops presenciais</span><span class="anchor-price">R$ 300–800</span></div>
+      <div class="anchor-row"><span class="anchor-label">Tempo perdido + desgaste emocional</span><span class="anchor-price">Incalculável</span></div>
+      <div class="anchor-footer">
+        <div class="anchor-footer-txt">Com o Guia TDAH Infantil você tem acesso a tudo isso<br><b>por menos de R$ 1 por dia</b></div>
+      </div>
+    </div>
+
+    <!-- Preço surpresa -->
+    <div class="price-reveal">
+      <div class="pr-line">Hoje você não vai pagar R$ 208…</div>
+      <div class="pr-line">Nem R$ 97…</div>
+      <div class="pr-final-label">Seu investimento hoje</div>
+      <div class="pr-price">R$ 27</div>
+      <div class="pr-period">pagamento único · acesso imediato</div>
+      <div class="pr-daily">menos de R$ 1 por dia</div>
+    </div>
+
+    <!-- Urgência -->
+    <div class="urgency-card">
+      <div class="urg-row"><div class="urg-dot2"></div><div class="urg-text">Acesso liberado imediatamente após o pagamento</div></div>
+      <div class="urg-row"><div class="urg-dot2"></div><div class="urg-text">Esta oferta pode sair do ar a qualquer momento</div></div>
+      <div class="urg-row"><div class="urg-dot2"></div><div class="urg-text">Quanto antes começar, mais rápido seu filho melhora</div></div>
+    </div>
+
+    <!-- Botão final -->
+    <a class="btn-offer-final" href="https://pay.cakto.com.br/bx77255_839166" target="_blank">
+      SIM, QUERO TRANSFORMAR<br>MEU FILHO AGORA →
+    </a>
+    <div class="offer-micro">
+      <span>🔒 Pagamento seguro</span>
+      <span>🛡️ Garantia de 7 dias</span>
+      <span>⚡ Acesso imediato</span>
+    </div>
+
+  </div>
+
+  <div class="rsec">
+    <div class="rsec-h" style="text-transform:uppercase;letter-spacing:.04em">O QUE OUTROS PAIS DIZEM:</div>
+    <div class="testi">
+      <div class="testi-hd">
+        <div class="av av-lg" style="background:#3B82F6">MS</div>
+        <div class="testi-info"><div class="testi-nm">Mariana S.</div><div class="testi-rl">Mãe do Lucas, 8 anos · 3 dias atrás</div></div>
+      </div>
+      <div class="stars">★★★★★</div>
+      <div class="testi-txt">Minha vida mudou depois desse guia. Antes eu chorava todo dia sem saber o que fazer. As técnicas de rotina funcionaram já na primeira semana!</div>
+    </div>
+    <div class="testi">
+      <div class="testi-hd">
+        <div class="av av-lg" style="background:#0F766E">RT</div>
+        <div class="testi-info"><div class="testi-nm">Ricardo T.</div><div class="testi-rl">Pai da Sofia, 10 anos · 1 semana atrás</div></div>
+      </div>
+      <div class="stars">★★★★★</div>
+      <div class="testi-txt">A professora me ligou perguntando o que eu tinha feito diferente. Minha filha estava irreconhecível de tão focada. Recomendo pra qualquer pai!</div>
+    </div>
+    <div class="testi">
+      <div class="testi-hd">
+        <div class="av av-lg" style="background:#7C3AED">CM</div>
+        <div class="testi-info"><div class="testi-nm">Prof. Carla M.</div><div class="testi-rl">Professora Ens. Fundamental · 2 semanas atrás</div></div>
+      </div>
+      <div class="stars">★★★★★</div>
+      <div class="testi-txt">Recomendei para todos os pais da minha turma. O capítulo sobre inclusão escolar deveria ser leitura obrigatória em toda faculdade de pedagogia.</div>
+    </div>
+  </div>
+
+
+
+  <div class="rsec">
+    <div class="rsec-h">Dúvidas frequentes</div>
+    <div class="faq-item"><button class="faq-btn" onclick="toggleFaq(this)">Funciona para qualquer idade?<span class="faq-arr">▼</span></button><div class="faq-ans">Sim! O guia abrange crianças de 3 a 12 anos com estratégias adaptadas para cada fase do desenvolvimento.</div></div>
+    <div class="faq-item"><button class="faq-btn" onclick="toggleFaq(this)">Preciso de diagnóstico médico?<span class="faq-arr">▼</span></button><div class="faq-ans">Não. As estratégias funcionam para qualquer criança com dificuldades de atenção, com ou sem diagnóstico formal de TDAH.</div></div>
+    <div class="faq-item"><button class="faq-btn" onclick="toggleFaq(this)">Quando vejo os primeiros resultados?<span class="faq-arr">▼</span></button><div class="faq-ans">A maioria dos pais relata melhoras visíveis em 7 a 14 dias ao aplicar as técnicas de forma consistente.</div></div>
+    <div class="faq-item"><button class="faq-btn" onclick="toggleFaq(this)">Como recebo o material?<span class="faq-arr">▼</span></button><div class="faq-ans">Imediatamente após o pagamento você recebe acesso ao Guia em PDF e às atividades imprimíveis por e-mail e link direto.</div></div>
+  </div>
+
+
+
+</div><!-- /s-result -->
+
+<!-- POPUP compacto no topo -->
+<div id="bpop">
+  <div class="bp-av" id="bp-av"></div>
+  <div class="bp-body">
+    <div class="bp-nm" id="bp-nm"></div>
+    <div class="bp-act">adquiriu o <b>Guia TDAH Infantil</b></div>
+    <div class="bp-tm" id="bp-tm"></div>
+  </div>
+  <span class="bp-x" onclick="closePopup()">✕</span>
+</div>
+
+</div><!-- /app -->
+<script>
+// ── Avatares de prova social ──────────────────────────
+const proofPeople=[
+  {initials:'FM',bg:'#3B82F6'},{initials:'CM',bg:'#0F766E'},
+  {initials:'RP',bg:'#7C3AED'},{initials:'JA',bg:'#B45309'}
+];
+(function buildProof(){
+  const c=document.getElementById('proof-faces');
+  if(!c)return;
+  proofPeople.forEach(p=>{
+    const d=document.createElement('div');
+    d.className='av av-xs';d.style.background=p.bg;d.textContent=p.initials;
+    c.appendChild(d);
+  });
+})();
+
+// ── Quiz ──────────────────────────────────────────────
+const Qs=[
+  {phase:'Identificação',pc:'p1',pi:'Etapa 1',
+   text:'Qual é a idade da sua criança?',hint:'Isso nos ajuda a personalizar completamente o seu resultado.',
+   opts:[{e:'👶',t:'3 a 5 anos',s:1},{e:'🧒',t:'6 a 8 anos',s:2},{e:'👦',t:'9 a 11 anos',s:2},{e:'🧑',t:'12 anos ou mais',s:1}]},
+  {phase:'Identificação',pc:'p1',pi:'Etapa 1',
+   text:'Qual é a sua relação com a criança?',hint:'Para personalizarmos ainda mais o seu diagnóstico.',
+   opts:[{e:'💙',t:'Pai ou Mãe',s:2},{e:'👴',t:'Avó ou Avô',s:1},{e:'📚',t:'Professor ou Educador',s:1},{e:'💜',t:'Outro familiar próximo',s:1}]},
+  {phase:'Desafios',pc:'p2',pi:'Etapa 2',
+   text:'Qual comportamento mais te preocupa hoje?',hint:'Escolha o que mais representa o dia a dia da sua criança.',
+   opts:[{e:'😵‍💫',t:'Não consegue se concentrar em nada',s:3},{e:'🌪️',t:'Vive agitada, nunca para quieta',s:3},{e:'💥',t:'Crises de raiva e choro frequentes',s:3},{e:'😶',t:'Parece não escutar quando falo diretamente',s:2}]},
+  {phase:'Desafios',pc:'p2',pi:'Etapa 2',
+   text:'Como você se sente ao final de um dia difícil?',hint:'Seja honesto — isso é essencial para o seu resultado.',
+   opts:[{e:'😞',t:'Exausto e sem saber o que faço de errado',s:3},{e:'😤',t:'Frustrado — sei que pode melhorar',s:3},{e:'😟',t:'Preocupado com o futuro da minha criança',s:2},{e:'😔',t:'Triste por ver ela sofrendo tanto',s:2}]},
+  {phase:'Consciência',pc:'p3',pi:'Etapa 3',
+   text:'Sua criança tem dificuldades sérias na escola?',hint:'Pense em reclamações de professores, notas ou conflitos.',
+   opts:[{e:'😰',t:'Sim — já recebi muitas reclamações sérias',s:3},{e:'😔',t:'Sim — algumas situações já preocupam bastante',s:2},{e:'🤷',t:'A escola reclama, mas não tomei ação',s:2},{e:'✅',t:'Temos boa parceria com a escola',s:0}]},
+  {phase:'Consciência',pc:'p3',pi:'Etapa 3',
+   text:'Você tem estratégias claras para lidar com o TDAH hoje?',hint:'Pense nas ferramentas que você realmente usa no dia a dia.',
+   opts:[{e:'😶',t:'Nenhuma — estou completamente perdido',s:3},{e:'📖',t:'Li sobre o assunto, mas não sei aplicar',s:2},{e:'🎯',t:'Tenho algumas, mas preciso de muito mais',s:1},{e:'💪',t:'Me sinto preparado na maioria dos casos',s:0}]},
+  {phase:'Objetivo',pc:'p4',pi:'Etapa 4',
+   text:'Como você gostaria que a sua criança fosse em 30 dias?',hint:'Esse sonho é completamente possível — e começa aqui.',
+   opts:[{e:'🧘',t:'Mais calma e tranquila no dia a dia',s:3},{e:'🎯',t:'Focada e se saindo bem na escola',s:3},{e:'😊',t:'Feliz, confiante e com boas amizades',s:3},{e:'🚀',t:'Independente, organizada e autônoma',s:3}]}
+];
+
+let curr=0,scores=[];
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'instant'});document.documentElement.scrollTop=0;document.body.scrollTop=0;}
+function startQuiz(){curr=0;scores=[];showScreen('s-quiz');renderQ();}
+function goBack(){if(curr===0){showScreen('s-land');return;}curr--;scores.pop();renderQ();}
+
+function renderQ(){
+  const q=Qs[curr];
+  document.getElementById('q-phase-lbl').textContent=q.phase;
+  document.getElementById('q-num').textContent=`${curr+1} / 7`;
+  document.getElementById('prog-fill').style.width=`${((curr+1)/7)*100}%`;
+  const b=document.getElementById('q-body');
+  b.style.animation='none';void b.offsetWidth;b.style.animation='slideIn .3s ease both';
+  b.innerHTML=`<div class="q-phase-chip ${q.pc}">${q.pi} — ${q.phase}</div><div class="q-title">${q.text}</div><div class="q-hint">${q.hint}</div><div class="opts" id="opts"></div>`;
+  const ol=document.getElementById('opts');
+  q.opts.forEach((o,i)=>{
+    const d=document.createElement('div');d.className='opt';
+    d.innerHTML=`<div class="opt-emo">${o.e}</div><div class="opt-label">${o.t}</div><div class="opt-radio">✓</div>`;
+    d.onclick=()=>pick(i,o.s);ol.appendChild(d);
+  });
+}
+function pick(i,s){
+  document.querySelectorAll('.opt').forEach((c,j)=>c.classList.toggle('sel',j===i));
+  scores.push(s);
+  setTimeout(()=>{curr++;curr<7?renderQ():runLoader();},380);
+}
+function runLoader(){
+  showScreen('s-load');
+  [[650,'ls1'],[1500,'ls2'],[2500,'ls3']].forEach(([d,id])=>{
+    setTimeout(()=>{const el=document.getElementById(id);el.classList.add('done');el.querySelector('.ls-i').textContent='✅';},d);
+  });
+  setTimeout(buildResult,3600);
+}
+function buildResult(){
+  const total=scores.reduce((a,b)=>a+b,0);
+  const pct=Math.round((total/21)*100);
+  let h1,p,badge,mhi,mc;
+  if(pct>=62){
+    h1='Sua criança apresenta <em>sinais sérios</em> que precisam de atenção imediata';
+    p='O quadro é real — e ignorar não vai resolver. A boa notícia: com as ferramentas certas, a mudança começa em dias.';
+    badge='⚠️ Nível Crítico';mhi='Urgente';mc='#DC2626';
+    document.getElementById('alert-title').textContent='⚠️ Atenção: sua criança precisa de suporte agora';
+    document.getElementById('alert-sub').textContent='Sem intervenção, as dificuldades tendem a se agravar. Agir hoje é a decisão mais importante que você pode tomar.';
+  }else if(pct>=35){
+    h1='Você está no caminho, mas <em>precisa agir antes que piore</em>';
+    p='Os sinais existem. Com direção e estratégia, você ainda está na janela certa para agir.';
+    badge='⚠️ Nível Moderado';mhi='Atenção';mc='#F59E0B';
+    document.getElementById('alert-title').textContent='📌 Atenção: os sinais precisam de acompanhamento';
+    document.getElementById('alert-title').style.color='#92400E';
+    document.getElementById('alert-box').style.background='linear-gradient(135deg,#FFFBEB,#FEF9C3)';
+    document.getElementById('alert-box').style.borderColor='#FDE68A';
+    document.getElementById('alert-sub').textContent='Não espere piorar para buscar apoio. O momento certo é agora.';
+    document.getElementById('alert-sub').style.color='#78350F';
+  }else{
+    h1='Boa base! Hora de <em>aprofundar as estratégias</em>';
+    p='Você já construiu algo sólido. O Guia vai acelerar o desenvolvimento da sua criança com muito mais consistência.';
+    badge='Nível Leve';mhi='Prevenção';mc='#16A34A';
+    document.getElementById('alert-title').textContent='✅ Ótimo sinal — mantenha o acompanhamento';
+    document.getElementById('alert-title').style.color='#166534';
+    document.getElementById('alert-box').style.background='linear-gradient(135deg,#F0FDF4,#DCFCE7)';
+    document.getElementById('alert-box').style.borderColor='#BBF7D0';
+    document.getElementById('alert-sub').textContent='Prevenir é sempre mais fácil do que corrigir. O Guia vai fortalecer ainda mais o que você já construiu.';
+    document.getElementById('alert-sub').style.color='#166534';
+  }
+  document.getElementById('r-h1').innerHTML=h1;
+  document.getElementById('r-p').textContent=p;
+  document.getElementById('m-badge').textContent=badge;
+  document.getElementById('m-hi').textContent=mhi;
+  document.getElementById('m-hi').style.color=mc;
+  showScreen('s-result');
+  setTimeout(()=>{document.getElementById('m-bar').style.width=pct+'%';},500);
+  setTimeout(startPopups,2500);
+}
+
+// ── Popups com avatares CSS ───────────────────────────
+const buyers=[
+  {initials:'FL',bg:'#3B82F6',nm:'Fernanda Lima',tm:'agora mesmo'},
+  {initials:'CM',bg:'#0F766E',nm:'Carlos Mendes',tm:'há 1 minuto'},
+  {initials:'AP',bg:'#7C3AED',nm:'Ana Paula S.',tm:'há 2 minutos'},
+  {initials:'RC',bg:'#B45309',nm:'Rodrigo Costa',tm:'há 3 minutos'},
+  {initials:'JF',bg:'#BE185D',nm:'Juliana Ferreira',tm:'agora mesmo'},
+  {initials:'MO',bg:'#0369A1',nm:'Marcos Oliveira',tm:'há 1 minuto'},
+  {initials:'PS',bg:'#047857',nm:'Patrícia Souza',tm:'há 2 minutos'},
+  {initials:'LA',bg:'#6D28D9',nm:'Lucas Andrade',tm:'agora mesmo'},
+  {initials:'BR',bg:'#B91C1C',nm:'Beatriz Rocha',tm:'há 1 minuto'},
+];
+let bIdx=0,bTimer=null;
+function startPopups(){showPopup();}
+function showPopup(){
+  const b=buyers[bIdx%buyers.length];
+  const av=document.getElementById('bp-av');
+  av.style.background=b.bg;av.textContent=b.initials;
+  document.getElementById('bp-nm').textContent=b.nm;
+  document.getElementById('bp-tm').textContent=b.tm;
+  const p=document.getElementById('bpop');
+  p.classList.remove('hide');p.classList.add('show');
+  bTimer=setTimeout(hidePopup,5000);
+}
+function hidePopup(){
+  const p=document.getElementById('bpop');
+  p.classList.add('hide');
+  setTimeout(()=>{p.classList.remove('show','hide');bIdx++;bTimer=setTimeout(showPopup,9000+Math.random()*5000);},300);
+}
+function closePopup(){clearTimeout(bTimer);hidePopup();}
+
+function toggleFaq(btn){
+  const ans=btn.nextElementSibling,arr=btn.querySelector('.faq-arr'),open=ans.classList.contains('open');
+  document.querySelectorAll('.faq-ans').forEach(a=>a.classList.remove('open'));
+  document.querySelectorAll('.faq-arr').forEach(a=>a.classList.remove('open'));
+  if(!open){ans.classList.add('open');arr.classList.add('open');}
+}
+
+// ── Contadores ────────────────────────────────────────
+let lv=312,tv=14847;
+setInterval(()=>{lv=Math.max(280,Math.min(390,lv+(Math.random()>.5?1:-1)));const el=document.getElementById('live-n');if(el)el.textContent=lv;},3800);
+setInterval(()=>{tv++;const el=document.getElementById('total-n');if(el)el.textContent=tv.toLocaleString('pt-BR');},11000);
+setTimeout(()=>{if(document.getElementById('s-land').classList.contains('active'))showPopup();},6000);
+</script>
+</body>
+</html>
